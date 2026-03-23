@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juan Leiva Sánchez — Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a25;
+    --border: rgba(255,255,255,0.08);
+    --accent: #00f5a0;
+    --accent2: #0088ff;
+    --text: #f0f0f5;
+    --muted: #888899;
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  .glow {
+    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 400px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,245,160,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.1em; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    font-size: 13px; font-family: var(--mono);
+    color: var(--muted); text-decoration: none;
+    letter-spacing: 0.05em; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  section { position: relative; z-index: 1; }
+
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 6rem 3rem 4rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); letter-spacing: 0.15em;
+    border: 1px solid rgba(0,245,160,0.3);
+    padding: 5px 14px; border-radius: 100px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-tag::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800; line-height: 1; letter-spacing: -0.03em;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 .name { display: block; }
+  .hero h1 .role {
+    display: block;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .hero-desc {
+    max-width: 580px; margin-top: 1.5rem;
+    font-size: 1.1rem; color: var(--muted); line-height: 1.7;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px; border-radius: 8px;
+    background: var(--accent); color: #0a0a0f;
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    text-decoration: none; letter-spacing: 0.05em;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,245,160,0.3); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px; border-radius: 8px;
+    border: 1px solid var(--border); color: var(--text);
+    font-family: var(--mono); font-size: 13px;
+    text-decoration: none; letter-spacing: 0.05em;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    padding-top: 2.5rem; border-top: 1px solid var(--border);
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .stat-label { font-size: 12px; font-family: var(--mono); color: var(--muted); letter-spacing: 0.08em; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-wrap { max-width: 1100px; margin: 0 auto; padding: 5rem 3rem; }
+  .section-label { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .section-title { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 2.5rem; line-height: 1.1; }
+
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }
+  .skill-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.2rem 1rem; text-align: center;
+    transition: border-color 0.2s, transform 0.2s; cursor: default;
+  }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .skill-icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .skill-name { font-size: 13px; font-family: var(--mono); color: var(--text); }
+  .skill-level { margin-top: 8px; height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; }
+  .skill-level-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.8rem;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .project-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .project-card:hover { border-color: rgba(0,245,160,0.3); transform: translateY(-4px); }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+  .project-icon { font-size: 2rem; }
+  .project-tag {
+    font-size: 10px; font-family: var(--mono); letter-spacing: 0.1em;
+    padding: 4px 10px; border-radius: 100px;
+    background: rgba(0,245,160,0.1); color: var(--accent); border: 1px solid rgba(0,245,160,0.2);
+  }
+  .project-name { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.6rem; }
+  .project-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .project-techs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1.2rem; }
+  .tech-badge {
+    font-size: 11px; font-family: var(--mono);
+    padding: 3px 10px; border-radius: 100px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--border); }
+  .timeline-item { position: relative; margin-bottom: 2.5rem; }
+  .timeline-dot {
+    position: absolute; left: -2.4rem; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+    box-shadow: 0 0 12px rgba(0,245,160,0.5);
+  }
+  .timeline-date { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 4px; }
+  .timeline-role { font-size: 1.1rem; font-weight: 600; margin-bottom: 2px; }
+  .timeline-company { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .timeline-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .contact-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 3rem; text-align: center;
+  }
+  .contact-title { font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 800; margin-bottom: 1rem; }
+  .contact-sub { color: var(--muted); margin-bottom: 2rem; font-size: 1.05rem; }
+  .contact-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 8px;
+    border: 1px solid var(--border); color: var(--text);
+    font-family: var(--mono); font-size: 13px; text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .contact-link:hover { border-color: var(--accent); background: rgba(0,245,160,0.05); }
+  .contact-link.primary { background: var(--accent); color: #0a0a0f; border-color: var(--accent); font-weight: 700; }
+  .contact-link.primary:hover { box-shadow: 0 8px 30px rgba(0,245,160,0.3); }
+
+  footer {
+    text-align: center; padding: 2rem 3rem;
+    border-top: 1px solid var(--border); z-index: 1; position: relative;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+
+  .divider { height: 1px; background: var(--border); max-width: 1100px; margin: 0 auto; }
+
+  @media (max-width: 600px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+    .section-wrap { padding: 3rem 1.5rem; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    .contact-wrap { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="glow"></div>
+
+<nav>
+  <span class="nav-logo">JL_DEV</span>
+  <div class="nav-links">
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#proyectos">Proyectos</a>
+    <a href="#skills">Skills</a>
+    <a href="#experiencia">Experiencia</a>
+    <a href="#contacto">Contacto</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <span class="hero-tag">Disponible para trabajar · Huelva / España Remoto</span>
+  <h1>
+    <span class="name">Juan Leiva</span>
+    <span class="role">Full Stack Dev.</span>
+  </h1>
+  <p class="hero-desc">
+    Creo soluciones que no solo funcionan, sino que escalan. Mi enfoque combina interfaces intuitivas con arquitecturas robustas, automatización inteligente y herramientas innovadoras que hacen que la tecnología trabaje para ti.
+  </p>
+  <div class="hero-actions">
+    <a href="https://github.com/JuanLeiva93" target="_blank" class="btn-primary">Ver GitHub →</a>
+    <a href="#contacto" class="btn-secondary">Contáctame</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">4+</span>
+      <span class="stat-label">PROYECTOS PROPIOS</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">15+</span>
+      <span class="stat-label">TECNOLOGÍAS</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">Full</span>
+      <span class="stat-label">STACK DEVELOPER</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-wrap">
+    <p class="section-label">// stack tecnológico</p>
+    <h2 class="section-title">Tecnologías que domino</h2>
+    <div class="skills-grid">
+      <div class="skill-card"><div class="skill-icon">⚛️</div><div class="skill-name">React.js</div><div class="skill-level"><div class="skill-level-fill" style="width:90%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🅰️</div><div class="skill-name">Angular</div><div class="skill-level"><div class="skill-level-fill" style="width:85%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🟢</div><div class="skill-name">Node.js</div><div class="skill-level"><div class="skill-level-fill" style="width:88%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🔷</div><div class="skill-name">TypeScript</div><div class="skill-level"><div class="skill-level-fill" style="width:85%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🗄️</div><div class="skill-name">MongoDB</div><div class="skill-level"><div class="skill-level-fill" style="width:80%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🐬</div><div class="skill-name">MySQL</div><div class="skill-level"><div class="skill-level-fill" style="width:80%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🐳</div><div class="skill-name">Docker</div><div class="skill-level"><div class="skill-level-fill" style="width:75%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🐍</div><div class="skill-name">Python</div><div class="skill-level"><div class="skill-level-fill" style="width:70%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">☕</div><div class="skill-name">Java</div><div class="skill-level"><div class="skill-level-fill" style="width:65%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🔗</div><div class="skill-name">REST APIs</div><div class="skill-level"><div class="skill-level-fill" style="width:92%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">🎨</div><div class="skill-name">Tailwind CSS</div><div class="skill-level"><div class="skill-level-fill" style="width:88%"></div></div></div>
+      <div class="skill-card"><div class="skill-icon">📋</div><div class="skill-name">Scrum / Agile</div><div class="skill-level"><div class="skill-level-fill" style="width:85%"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROYECTOS -->
+<section id="proyectos">
+  <div class="section-wrap">
+    <p class="section-label">// proyectos destacados</p>
+    <h2 class="section-title">Lo que he construido</h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🔐</div>
+          <span class="project-tag">SEGURIDAD</span>
+        </div>
+        <div class="project-name">Lumen-Protocol</div>
+        <div class="project-desc">Algoritmo innovador que verifica humanidad mediante el movimiento del mouse. Alternativa real a CAPTCHA, sin fricción para el usuario.</div>
+        <div class="project-techs">
+          <span class="tech-badge">JavaScript</span>
+          <span class="tech-badge">Canvas API</span>
+          <span class="tech-badge">ML Pattern</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🌿</div>
+          <span class="project-tag">SOSTENIBILIDAD</span>
+        </div>
+        <div class="project-name">EcoImpact Tracker</div>
+        <div class="project-desc">Monitorización de huella de CO2 digital en tiempo real. Convierte métricas de uso tecnológico en datos de impacto medioambiental accionables.</div>
+        <div class="project-techs">
+          <span class="tech-badge">React</span>
+          <span class="tech-badge">Node.js</span>
+          <span class="tech-badge">APIs REST</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🔍</div>
+          <span class="project-tag">DEVTOOLS</span>
+        </div>
+        <div class="project-name">Repo-Health Analyzer</div>
+        <div class="project-desc">Auditoría automática de repositorios GitHub con recomendaciones de mejora. Analiza calidad de código, documentación y buenas prácticas.</div>
+        <div class="project-techs">
+          <span class="tech-badge">GitHub API</span>
+          <span class="tech-badge">Node.js</span>
+          <span class="tech-badge">TypeScript</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🏦</div>
+          <span class="project-tag">FINTECH</span>
+        </div>
+        <div class="project-name">Fintech Transaction Validator</div>
+        <div class="project-desc">Sistema inteligente de detección de fraudes bancarios. Analiza patrones de transacciones en tiempo real para identificar actividad sospechosa.</div>
+        <div class="project-techs">
+          <span class="tech-badge">Python</span>
+          <span class="tech-badge">Node.js</span>
+          <span class="tech-badge">MongoDB</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCIA -->
+<section id="experiencia">
+  <div class="section-wrap">
+    <p class="section-label">// trayectoria</p>
+    <h2 class="section-title">Experiencia</h2>
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">JUL 2025 — SEP 2025</div>
+        <div class="timeline-role">Desarrollador Full Stack</div>
+        <div class="timeline-company">Islas SEM · Prácticas en Remoto · Huelva</div>
+        <div class="timeline-desc">Desarrollo con Angular, React, JavaScript y TypeScript. Formación interna en entorno profesional real de desarrollo web.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">FEB 2025</div>
+        <div class="timeline-role">Técnico Informático</div>
+        <div class="timeline-company">Diputación Provincial de Huelva · Presencial</div>
+        <div class="timeline-desc">Gestión de conexiones IP de equipos, configuración de grupos de seguridad en infraestructura de red institucional.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">MAR 2024 — JUN 2025</div>
+        <div class="timeline-role">Full Stack Developer (Formación intensiva)</div>
+        <div class="timeline-company">Deusto Formación</div>
+        <div class="timeline-desc">Programa completo: Git, TypeScript, Testing (Jest/Cypress), Node.js + Express, APIs RESTful, Swagger, MySQL, MongoDB, Docker, DevOps, React, Angular 19, Redux, RxJS.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SOBRE MÍ -->
+<section id="sobre-mi">
+  <div class="section-wrap">
+    <p class="section-label">// sobre mí</p>
+    <h2 class="section-title">Quién soy</h2>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+      <div>
+        <p style="color: var(--muted); line-height: 1.8; font-size: 1.05rem;">
+          Soy Juan, desarrollador Full Stack de Huelva con una visión clara: que la tecnología trabaje para las personas, no al revés. Me especializo en crear soluciones completas, desde la interfaz hasta la arquitectura de datos, pensadas para escalar.
+        </p>
+        <p style="color: var(--muted); line-height: 1.8; font-size: 1.05rem; margin-top: 1rem;">
+          Me motiva resolver problemas reales con código limpio, bien estructurado y orientado al negocio. Trabajo con metodologías ágiles y me adapto rápido a nuevos entornos y tecnologías.
+        </p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem;">
+          <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 4px;">UBICACIÓN</div>
+          <div style="font-size: 15px;">Huelva, Andalucía · España</div>
+        </div>
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem;">
+          <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 4px;">DISPONIBILIDAD</div>
+          <div style="font-size: 15px;">Presencial Huelva · Remoto España</div>
+        </div>
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem;">
+          <div style="font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 4px;">IDIOMAS</div>
+          <div style="font-size: 15px;">Español nativo · Inglés</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="section-wrap">
+    <div class="contact-wrap">
+      <p class="section-label" style="text-align:center">// hablemos</p>
+      <h2 class="contact-title">¿Listo para trabajar juntos?</h2>
+      <p class="contact-sub">Busco mi próxima oportunidad en Huelva o remoto en España. Si tienes un proyecto o una vacante, escríbeme.</p>
+      <div class="contact-links">
+        <a href="https://www.linkedin.com/in/juan-leiva-s%C3%A1nchez-68b66b208/" target="_blank" class="contact-link primary">LinkedIn →</a>
+        <a href="https://github.com/JuanLeiva93" target="_blank" class="contact-link">GitHub</a>
+        <!-- Añade tu email aquí: <a href="mailto:tuemail@gmail.com" class="contact-link">Email</a> -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Juan Leiva Sánchez · Full Stack Developer · Huelva, España</span>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.project-card, .skill-card, .timeline-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
